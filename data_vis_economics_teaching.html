@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preissetzer vs. Preisnehmer — Einheit 7 &amp; 8</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#fdf6e3; --bghl:#eee8d5; --dark:#073642; --body:#586e75;
+  --muted:#657b83; --comment:#93a1a1;
+  --blue:#268bd2; --cyan:#2aa198; --yellow:#b58900;
+  --orange:#cb4b16; --green:#859900; --red:#dc322f;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--body);
+  font-size:13px;display:flex;flex-direction:column;}
+
+/* ── Header ── */
+.hdr{background:var(--dark);color:var(--bg);padding:7px 18px;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:1.15rem;}
+.hdr-sub{font-size:.68rem;color:var(--comment);margin-top:2px;}
+.mode-sw{display:flex;background:rgba(255,255,255,.1);border-radius:6px;padding:3px;gap:3px;}
+.mode-btn{background:none;border:none;color:var(--bg);padding:4px 10px;border-radius:4px;
+  cursor:pointer;font-size:.75rem;font-family:'DM Sans',sans-serif;transition:background .18s;}
+.mode-btn.active{background:var(--cyan);}
+.mode-btn:hover:not(.active){background:rgba(255,255,255,.18);}
+
+/* ── Tab bar ── */
+.tabbar{display:flex;background:var(--dark);padding:0 16px;
+  border-bottom:2px solid rgba(42,161,152,.35);flex-shrink:0;overflow-x:auto;}
+.tab{padding:6px 13px 5px;color:var(--comment);cursor:pointer;font-size:.7rem;
+  font-weight:600;letter-spacing:.03em;border-bottom:3px solid transparent;
+  margin-bottom:-2px;transition:all .15s;white-space:nowrap;}
+.tab:hover{color:var(--bg);}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.tab-n{display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:50%;background:var(--muted);color:var(--bg);
+  font-size:9px;margin-right:5px;transition:background .15s;vertical-align:middle;}
+.tab.active .tab-n{background:var(--cyan);}
+
+/* ── Layout ── */
+.main{display:flex;flex:1;overflow:hidden;}
+
+/* ── Sidebar ── */
+.sidebar{width:208px;flex-shrink:0;background:var(--bghl);
+  border-right:1px solid #c9bda0;padding:7px;
+  display:flex;flex-direction:column;gap:5px;overflow-y:auto;}
+
+.cc{background:white;border-radius:5px;padding:7px 9px;border:1px solid #d4c9a8;}
+.cc+.cc{margin-top:4px;}
+.cc-title{font-size:8.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);margin-bottom:2px;}
+.cc-val{font-family:'DM Serif Display',serif;font-size:1.5rem;
+  color:var(--dark);line-height:1;margin-bottom:2px;}
+
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;
+  background:var(--bghl);outline:none;margin:2px 0;cursor:pointer;}
+input[type=range].sl-bl::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--blue);cursor:pointer;}
+input[type=range].sl-gn::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--green);cursor:pointer;}
+input[type=range].sl-or::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--orange);cursor:pointer;}
+input[type=range].sl-cy::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cyan);cursor:pointer;}
+input[type=range].sl-yw::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--yellow);cursor:pointer;}
+input[type=range].sl-rd::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--red);cursor:pointer;}
+input[type=range].sl-bl::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--blue);border:none;}
+input[type=range].sl-gn::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--green);border:none;}
+input[type=range].sl-or::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--orange);border:none;}
+input[type=range].sl-cy::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--cyan);border:none;}
+input[type=range].sl-yw::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--yellow);border:none;}
+input[type=range].sl-rd::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--red);border:none;}
+
+.leg-card{background:white;border-radius:5px;padding:7px 9px;border:1px solid #d4c9a8;}
+.leg-ttl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px;}
+.leg-row{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--body);margin-bottom:3px;}
+.leg-line{width:20px;height:3px;border-radius:1px;flex-shrink:0;}
+.leg-dash{width:20px;height:0;border-top:2px dashed;flex-shrink:0;}
+.leg-area{width:12px;height:12px;border-radius:2px;flex-shrink:0;opacity:.5;}
+.leg-dot {width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+.insight{background:white;border-radius:5px;padding:8px 9px;
+  border-left:3px solid var(--cyan);font-size:9.5px;line-height:1.55;
+  color:var(--dark);flex-shrink:0;}
+.insight strong{color:var(--dark);}
+
+.story-btn{background:var(--cyan);color:white;border:none;border-radius:4px;
+  padding:5px 8px;font-size:9px;cursor:pointer;width:100%;
+  font-family:'DM Sans',sans-serif;transition:background .18s;letter-spacing:.02em;}
+.story-btn:hover{background:var(--blue);}
+.story-btn.on{background:var(--green);}
+
+/* ── Plot area ── */
+.plot-area{flex:1;display:flex;align-items:stretch;justify-content:stretch;
+  padding:10px;overflow:hidden;}
+canvas{background:white;border:1px solid #d4c9a8;border-radius:4px;
+  display:block;flex:1;}
+</style>
+</head>
+<body>
+
+<!-- ════════ HEADER ════════ -->
+<header class="hdr">
+  <div>
+    <div class="hdr-title">Preissetzer vs. Preisnehmer — Einheit 7 &amp; 8</div>
+    <div class="hdr-sub">Kosten · Nachfrage · Isogewinn · Gewinnmaximierung · Wohlfahrt · Wettbewerbsmarkt</div>
+  </div>
+  <div class="mode-sw">
+    <button class="mode-btn active" data-mode="preissetzer">Preissetzer (Marktmacht)</button>
+    <button class="mode-btn"        data-mode="preisnehmer">Preisnehmer (Wettbewerb)</button>
+  </div>
+</header>
+
+<!-- ════════ TABS ════════ -->
+<nav class="tabbar">
+  <div class="tab active" data-tab="kosten">   <span class="tab-n">1</span>Kosten</div>
+  <div class="tab"        data-tab="nachfrage"><span class="tab-n">2</span>Nachfrage &amp; Isogewinn</div>
+  <div class="tab"        data-tab="gewinn">   <span class="tab-n">3</span>Gewinnmaximierung</div>
+  <div class="tab"        data-tab="wohlfahrt"><span class="tab-n">4</span>Wohlfahrt</div>
+  <div class="tab"        data-tab="markt">    <span class="tab-n">5</span>Wettbewerbsmarkt</div>
+</nav>
+
+<!-- ════════ MAIN ════════ -->
+<div class="main">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Cost params (Tab 1 always; Tabs 2-4 in preisnehmer mode; Tab 2 preissetzer) -->
+    <div id="sect-cost">
+      <div class="cc">
+        <div class="cc-title">Fixkosten (FK)</div>
+        <div class="cc-val" id="v-FK">20</div>
+        <input type="range" id="s-FK" class="sl-bl" min="5" max="80" step="1" value="20">
+      </div>
+      <div class="cc">
+        <div class="cc-title">Skalenform (n)</div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <div class="cc-val" id="v-n">1.00</div>
+          <div id="v-n-regime" style="font-size:9px;font-weight:600;color:var(--cyan);
+               margin-bottom:4px;white-space:nowrap">Konstant (CRS)</div>
+        </div>
+        <input type="range" id="s-n" class="sl-cy" min="0.5" max="1.5" step="0.05" value="1.0">
+        <div style="display:flex;justify-content:space-between;
+             font-size:8px;color:var(--comment);margin-top:2px">
+          <span>DRS (n&lt;1)</span><span>CRS (n=1)</span><span>IRS (n&gt;1)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Demand params (Tab 2-4 preissetzer) — single elasticity slider -->
+    <div id="sect-demand">
+      <div class="cc">
+        <div class="cc-title">Preiselastizität der Nachfrage (ε)</div>
+        <div class="cc-val" id="v-eps">3.0</div>
+        <input type="range" id="s-eps" class="sl-bl" min="1.2" max="10" step="0.1" value="3.0">
+        <div style="display:flex;justify-content:space-between;
+             font-size:8px;color:var(--comment);margin-top:2px">
+          <span>unelastisch</span><span>elastisch →∞</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stückkosten c (Tabs 3-4 preissetzer only — NOT Tab 2) -->
+    <div id="sect-c">
+      <div class="cc">
+        <div class="cc-title">Stückkosten (c)</div>
+        <div class="cc-val" id="v-c">2.0</div>
+        <input type="range" id="s-c" class="sl-or" min="0.5" max="5" step="0.1" value="2">
+      </div>
+    </div>
+
+    <!-- Market price (Tabs 2-4 in preisnehmer mode) -->
+    <div id="sect-pbar">
+      <div class="cc">
+        <div class="cc-title">Marktpreis (P̄)</div>
+        <div class="cc-val" id="v-pbar">6.0</div>
+        <input type="range" id="s-pbar" class="sl-bl" min="2.5" max="11" step="0.1" value="6">
+      </div>
+    </div>
+
+    <!-- Market params (Tab 5) -->
+    <div id="sect-market">
+      <div class="cc">
+        <div class="cc-title">Nachfrage-Abschnitt (A)</div>
+        <div class="cc-val" id="v-A">12.0</div>
+        <input type="range" id="s-A" class="sl-bl" min="7" max="18" step="0.5" value="12">
+      </div>
+      <div class="cc">
+        <div class="cc-title">Nachfrage-Steigung (B)</div>
+        <div class="cc-val" id="v-B">0.10</div>
+        <input type="range" id="s-B" class="sl-cy" min="0.03" max="0.3" step="0.01" value="0.1">
+      </div>
+      <div class="cc">
+        <div class="cc-title">Angebots-Abschnitt (e)</div>
+        <div class="cc-val" id="v-e">1.0</div>
+        <input type="range" id="s-e" class="sl-gn" min="0" max="5" step="0.25" value="1">
+      </div>
+      <div class="cc">
+        <div class="cc-title">Angebots-Steigung (s)</div>
+        <div class="cc-val" id="v-s">0.10</div>
+        <input type="range" id="s-s" class="sl-yw" min="0.02" max="0.3" step="0.01" value="0.1">
+      </div>
+      <div class="cc">
+        <div class="cc-title">Steuer (t)</div>
+        <div class="cc-val" id="v-t">0.0</div>
+        <input type="range" id="s-t" class="sl-rd" min="0" max="4" step="0.1" value="0">
+      </div>
+      <div class="cc">
+        <div class="cc-title">Angebotsschock (δ)</div>
+        <div class="cc-val" id="v-shock">0.0</div>
+        <input type="range" id="s-shock" class="sl-or" min="-3" max="3" step="0.25" value="0">
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="leg-card"><div class="leg-ttl">Legende</div><div id="leg-body"></div></div>
+
+    <!-- Insight -->
+    <div class="insight" id="insight">…</div>
+
+    <!-- Story mode (Tab 5 only) -->
+    <button class="story-btn" id="story-btn">📖 Story Mode</button>
+  </aside>
+
+  <!-- ── CANVAS ── -->
+  <div class="plot-area" id="plot-area">
+    <canvas id="cv"></canvas>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   COLOURS
+════════════════════════════════════════════════════════ */
+const C={
+  dark:'#073642',body:'#586e75',muted:'#657b83',comment:'#93a1a1',
+  blue:'#268bd2',cyan:'#2aa198',yellow:'#b58900',
+  orange:'#cb4b16',green:'#859900',red:'#dc322f',
+  bg:'#fdf6e3',bghl:'#eee8d5'
+};
+
+/* ════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════ */
+const S={
+  mode:'preissetzer', tab:'kosten', story:false,
+  // cost (Tab 1 & preisnehmer mode of Tabs 2-4)
+  // TC = FK + a·Q^(1/n),  GK = (a/n)·Q^(1/n-1)
+  // n<1 → DRS (rising GK), n=1 → CRS (flat GK), n>1 → IRS (falling GK)
+  FK:20, a:2, n:1.0,
+  // demand / preissetzer — controlled via single elasticity slider ε
+  // α fixed at 10; β = 2/(ε+1) (elasticity at Q=5 reference point)
+  eps:3.0, alpha:10, beta:0.5, c:2,
+  // preisnehmer market price (Tabs 2-4)
+  P_bar:6.0,
+  // market (Tab 5)
+  A:12, B:0.1, e:1, s:0.1, t:0, shock:0
+};
+
+/* ════════════════════════════════════════════════════════
+   CANVAS  — dimensions stored as CW / CH, never shadowed
+════════════════════════════════════════════════════════ */
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let CW=0, CH=0;
+
+function resizeCanvas(){
+  const area=document.getElementById('plot-area');
+  CW=area.clientWidth-20;
+  CH=area.clientHeight-20;
+  cv.width=CW; cv.height=CH;
+  draw();
+}
+window.addEventListener('resize',resizeCanvas);
+
+/* ════════════════════════════════════════════════════════
+   COORDINATE MAPPING
+   makeMap(xMin,xMax,yMin,yMax,pad,panelH,yOff)
+   Returns {x(v),y(v), xMin,xMax,yMin,yMax,pad,panelH,yOff}
+════════════════════════════════════════════════════════ */
+function makeMap(xMin,xMax,yMin,yMax,pad,panelH,yOff){
+  if(panelH===undefined) panelH=CH;
+  if(yOff===undefined)   yOff=0;
+  const iW=CW-pad.l-pad.r;
+  const iH=panelH-pad.t-pad.b;
+  return{
+    x: v=>pad.l+(v-xMin)/(xMax-xMin)*iW,
+    y: v=>yOff+panelH-pad.b-(v-yMin)/(yMax-yMin)*iH,
+    xMin,xMax,yMin,yMax,pad,panelH,yOff
+  };
+}
+
+/* ════════════════════════════════════════════════════════
+   DRAWING PRIMITIVES
+   All take a map object `m` — no raw canvas coords needed.
+   Critical: line-width params named `lw`, never `width`.
+════════════════════════════════════════════════════════ */
+function clipPanel(m){
+  ctx.beginPath();
+  ctx.rect(0,m.yOff,CW,m.panelH);
+  ctx.clip();
+}
+
+function drawGrid(m,xStep,yStep){
+  ctx.save(); clipPanel(m);
+  ctx.strokeStyle='#ece6d4'; ctx.lineWidth=0.8; ctx.setLineDash([]);
+  for(let v=m.xMin;v<=m.xMax+xStep*.01;v+=xStep){
+    ctx.beginPath(); ctx.moveTo(m.x(v),m.y(m.yMin)); ctx.lineTo(m.x(v),m.y(m.yMax)); ctx.stroke();
+  }
+  for(let v=m.yMin;v<=m.yMax+yStep*.01;v+=yStep){
+    ctx.beginPath(); ctx.moveTo(m.x(m.xMin),m.y(v)); ctx.lineTo(m.x(m.xMax),m.y(v)); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawAxes(m,xlabel,ylabel,xStep,yStep,xFmt,yFmt,opts){
+  const noX=opts&&opts.noXLabels;
+  if(!xFmt) xFmt=v=>v.toFixed(0);
+  if(!yFmt) yFmt=v=>v.toFixed(0);
+  ctx.save(); clipPanel(m);
+
+  // Spine
+  ctx.strokeStyle=C.dark; ctx.lineWidth=1.5; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(m.x(m.xMin),m.y(m.yMin)); ctx.lineTo(m.x(m.xMax),m.y(m.yMin)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(m.x(m.xMin),m.y(m.yMin)); ctx.lineTo(m.x(m.xMin),m.y(m.yMax)); ctx.stroke();
+
+  // X ticks — always show marks; labels only when !noX
+  ctx.fillStyle=C.muted; ctx.font='9.5px "DM Sans"';
+  for(let v=m.xMin+xStep;v<=m.xMax+xStep*.01;v+=xStep){
+    const px=m.x(v),py=m.y(m.yMin);
+    ctx.strokeStyle=noX?C.comment+'55':C.comment; ctx.lineWidth=noX?.6:1;
+    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py+(noX?2:3)); ctx.stroke();
+    if(!noX){ ctx.textAlign='center'; ctx.fillText(xFmt(v),px,py+13); }
+  }
+  // Y ticks
+  for(let v=m.yMin+yStep;v<=m.yMax+yStep*.01;v+=yStep){
+    const px=m.x(m.xMin),py=m.y(v);
+    ctx.strokeStyle=C.comment; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px-3,py); ctx.stroke();
+    ctx.textAlign='right'; ctx.fillText(yFmt(v),px-5,py+3.5);
+  }
+
+  // Axis labels
+  ctx.fillStyle=C.dark; ctx.font='600 11px "DM Sans"';
+  if(!noX){
+    ctx.textAlign='center';
+    ctx.fillText(xlabel,m.x((m.xMin+m.xMax)/2),m.y(m.yMin)+28);
+  }
+  ctx.save();
+  ctx.translate(12,m.y((m.yMin+m.yMax)/2));
+  ctx.rotate(-Math.PI/2); ctx.textAlign='center';
+  ctx.fillText(ylabel,0,0);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+/* Draw curve fn(x) over [xLo,xHi].
+   lw = line width (NOT named `width` to avoid shadowing CW/CH).
+   Lifts pen if y goes far out of range. */
+function drawCurve(fn,xLo,xHi,m,color,lw,steps){
+  if(lw===undefined)    lw=2;
+  if(steps===undefined) steps=300;
+  ctx.save(); clipPanel(m);
+  ctx.strokeStyle=color; ctx.lineWidth=lw; ctx.setLineDash([]);
+  ctx.beginPath();
+  let pen=false;
+  const dx=(xHi-xLo)/steps;
+  for(let i=0;i<=steps;i++){
+    const xv=xLo+i*dx;
+    const yv=fn(xv);
+    if(!isFinite(yv)||yv>m.yMax*2.2||yv<m.yMin-(m.yMax-m.yMin)*.6){pen=false;continue;}
+    const px=m.x(xv), py=m.y(yv);
+    if(!pen){ctx.moveTo(px,py);pen=true;} else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* Dashed variant */
+function drawCurveDash(fn,xLo,xHi,m,color,lw,dash){
+  if(!dash) dash=[5,3];
+  ctx.save(); clipPanel(m);
+  ctx.strokeStyle=color; ctx.lineWidth=lw||1.5; ctx.setLineDash(dash);
+  ctx.beginPath();
+  let pen=false;
+  const dx=(xHi-xLo)/300;
+  for(let i=0;i<=300;i++){
+    const xv=xLo+i*dx;
+    const yv=fn(xv);
+    if(!isFinite(yv)||yv>m.yMax*2.2||yv<m.yMin-(m.yMax-m.yMin)*.6){pen=false;continue;}
+    const px=m.x(xv), py=m.y(yv);
+    if(!pen){ctx.moveTo(px,py);pen=true;} else ctx.lineTo(px,py);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+}
+
+/* Drop lines from data point to axes */
+function dropLines(xv,yv,m,color){
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=1; ctx.setLineDash([2,3]);
+  ctx.beginPath(); ctx.moveTo(m.x(xv),m.y(yv)); ctx.lineTo(m.x(xv),m.y(m.yMin)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(m.x(xv),m.y(yv)); ctx.lineTo(m.x(m.xMin),m.y(yv)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+/* Dot at data coords */
+function dot(xv,yv,m,r,fill,stroke){
+  ctx.beginPath(); ctx.arc(m.x(xv),m.y(yv),r||6,0,2*Math.PI);
+  ctx.fillStyle=fill; ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}
+}
+
+/* Shade area between fn_top and fn_bottom over [xLo,xHi].
+   Both functions clamped to [yMin,yMax]. */
+function shadeArea(fnTop,fnBot,xLo,xHi,m,color,alpha){
+  if(alpha===undefined) alpha=0.22;
+  ctx.save(); clipPanel(m);
+  ctx.globalAlpha=alpha; ctx.fillStyle=color;
+  const cl=v=>Math.max(m.yMin,Math.min(m.yMax,v));
+  const steps=200, dx=(xHi-xLo)/steps;
+  ctx.beginPath();
+  let first=true;
+  for(let i=0;i<=steps;i++){
+    const xv=xLo+i*dx;
+    if(first){ctx.moveTo(m.x(xv),m.y(cl(fnTop(xv))));first=false;}
+    else ctx.lineTo(m.x(xv),m.y(cl(fnTop(xv))));
+  }
+  for(let i=steps;i>=0;i--){
+    const xv=xLo+i*dx;
+    ctx.lineTo(m.x(xv),m.y(cl(fnBot(xv))));
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* Shade a polygon given data-space points [[x,y],...] */
+function shadePoly(pts,m,color,alpha){
+  if(alpha===undefined) alpha=0.28;
+  ctx.save(); clipPanel(m);
+  ctx.globalAlpha=alpha; ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(m.x(pts[0][0]),m.y(pts[0][1]));
+  for(let i=1;i<pts.length;i++) ctx.lineTo(m.x(pts[i][0]),m.y(pts[i][1]));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* Shade axis-aligned rectangle in data coords */
+function shadeRect(x1,y1,x2,y2,m,color,alpha){
+  if(alpha===undefined) alpha=0.28;
+  ctx.save(); clipPanel(m);
+  ctx.globalAlpha=alpha; ctx.fillStyle=color;
+  const px1=m.x(Math.min(x1,x2)),py1=m.y(Math.max(y1,y2));
+  const pw=Math.abs(m.x(x2)-m.x(x1)), ph=Math.abs(m.y(y2)-m.y(y1));
+  ctx.fillRect(px1,py1,pw,ph);
+  ctx.restore();
+}
+
+/* Horizontal line at yv from xLo to xHi */
+function hline(yv,xLo,xHi,m,color,lw){
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=lw||1.5; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(m.x(xLo),m.y(yv)); ctx.lineTo(m.x(xHi),m.y(yv)); ctx.stroke();
+  ctx.restore();
+}
+/* Vertical line */
+function vline(xv,yLo,yHi,m,color,lw){
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=lw||1.5; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(m.x(xv),m.y(yLo)); ctx.lineTo(m.x(xv),m.y(yHi)); ctx.stroke();
+  ctx.restore();
+}
+/* Text label at data coords */
+function txt(str,xv,yv,m,color,align,font){
+  ctx.save();
+  ctx.fillStyle=color; ctx.font=font||'600 10px "DM Sans"'; ctx.textAlign=align||'left';
+  ctx.fillText(str,m.x(xv),m.y(yv));
+  ctx.restore();
+}
+
+/* Bisection root-finder: solve fn(x)=target over [xLo,xHi] */
+function bisect(fn,target,xLo,xHi){
+  for(let i=0;i<80;i++){
+    const mid=(xLo+xHi)/2;
+    if((fn(xLo)-target)*(fn(mid)-target)<=0) xHi=mid; else xLo=mid;
+  }
+  return(xLo+xHi)/2;
+}
+/* Overlay: "no competitive equilibrium" for IRS/CRS preisnehmer */
+function drawNoEqOverlay(m){
+  const cx=m.x(m.xMax/2), cy=m.yOff+m.panelH*.44;
+  const w=Math.min(CW*.72,320), h=56;
+  ctx.save();
+  ctx.globalAlpha=.92; ctx.fillStyle='white';
+  ctx.fillRect(cx-w/2,cy-6,w,h);
+  ctx.globalAlpha=1;
+  ctx.strokeStyle=C.red+'66'; ctx.lineWidth=1.5;
+  ctx.strokeRect(cx-w/2,cy-6,w,h);
+  ctx.fillStyle=C.red; ctx.font='600 12px "DM Sans"'; ctx.textAlign='center';
+  ctx.fillText('Kein Wettbewerbsgleichgewicht',cx,cy+12);
+  ctx.fillStyle=C.body; ctx.font='10px "DM Sans"';
+  ctx.fillText('IRS/CRS: GK fällt stets — kein stabiles Angebot',cx,cy+30);
+  ctx.restore();
+}
+function fmt(v,d){return isFinite(v)?v.toFixed(d!==undefined?d:2):'—';}
+
+/* ════════════════════════════════════════════════════════
+   ECONOMICS FUNCTIONS
+════════════════════════════════════════════════════════ */
+// ── Cost (used by Tab 1 and Preisnehmer Tabs 2-4) ──
+// TC = FK + a·Q^(1/n)   GK = dTC/dQ = (a/n)·Q^(1/n-1)   TDK = TC/Q
+// n<1 → DRS: GK rises  |  n=1 → CRS: GK flat  |  n>1 → IRS: GK falls
+const GK  = q=>q>0?(S.a/S.n)*Math.pow(q,1/S.n-1):Infinity;
+const TC  = q=>S.FK+S.a*Math.pow(q,1/S.n);
+const TDK = q=>q>0?TC(q)/q:Infinity;
+
+// ── Demand / Preissetzer (Tabs 2-4) ──
+const PD  = q=>S.alpha-S.beta*q;          // inverse demand P(Q)
+const GE  = q=>S.alpha-2*S.beta*q;        // marginal revenue
+
+// ── Iso-profit curves ──
+// Preissetzer (constant MC=c): pi=(P-c)Q → P=c+pi/Q
+const isoPS = (q,pi)=>q>0?S.c+pi/q:Infinity;
+// Preisnehmer: pi = P·Q − TC → P = (pi+FK)/Q + a·Q^(1/n-1)
+// Minimum of U-curve lies exactly on GK (elegant!)
+const isoPNfn = (q,pi)=>q>0?(pi+S.FK)/q+S.a*Math.pow(q,1/S.n-1):Infinity;
+
+// Preisnehmer optimal Q: GK(Q)=P_bar → (a/n)·Q^(1/n-1)=P_bar
+// DRS (n<1): 1/n-1>0, GK rises → finite optimum  Q=(P_bar·n/a)^(n/(1-n))
+// IRS (n>1): 1/n-1<0, GK falls → no finite optimum (profit always rises with Q)
+function Qpn(){
+  if(S.P_bar<=0||S.a<=0||S.n<=0) return 0;
+  if(S.n>=0.98) return 0; // CRS or IRS: no interior profit-max
+  // DRS: Q = (P_bar·n/a)^(n/(1-n))
+  const base=S.P_bar*S.n/S.a;
+  if(base<=0) return 0;
+  const q=Math.pow(base, S.n/(1-S.n));
+  return isFinite(q)&&q>0?q:0;
+}
+
+// Preissetzer optimal Q, P
+function Qps(){return(S.alpha-S.c)/(2*S.beta);}
+function Pps(){return(S.alpha+S.c)/2;}
+
+// PS = ∫₀^Q* (P_bar-GK) dQ = P_bar·Q* - a·(Q*)^(1/n)   (exact integral)
+// Profit π = PS - FK
+function piPn(){
+  const q=Qpn();
+  if(!q||!isFinite(q)||q<=0) return -S.FK;
+  return S.P_bar*q-S.a*Math.pow(q,1/S.n)-S.FK;
+}
+function PSfn(){
+  const q=Qpn();
+  if(!q||!isFinite(q)||q<=0) return 0;
+  return S.P_bar*q-S.a*Math.pow(q,1/S.n);
+}
+
+// ── Market (Tab 5) ──
+const mktD  = q=>S.A-S.B*q;
+const mktS  = q=>S.e+S.shock+S.s*q;
+const mktST = q=>S.e+S.shock+S.t+S.s*q;
+
+function mktEq(){
+  const Q=Math.max(0,(S.A-S.e-S.shock)/(S.B+S.s));
+  return{Q,P:S.A-S.B*Q};
+}
+function mktEqTax(){
+  const Q=Math.max(0,(S.A-S.e-S.shock-S.t)/(S.B+S.s));
+  const Pb=S.A-S.B*Q;
+  return{Q,Pb,Ps:Pb-S.t};
+}
+
+/* ════════════════════════════════════════════════════════
+   SIDEBAR — show/hide sections per tab+mode
+════════════════════════════════════════════════════════ */
+function showEl(id,vis){document.getElementById(id).style.display=vis?'block':'none';}
+
+function updateSidebar(){
+  const mid=['nachfrage','gewinn','wohlfahrt'].includes(S.tab);
+  const ps=S.mode==='preissetzer';
+  const isNach=S.tab==='nachfrage';
+  showEl('sect-cost',   S.tab==='kosten'||mid);  // cost params for Tab 1 + Tabs 2-4 all modes
+  showEl('sect-demand', mid&&ps);
+  showEl('sect-c',      false);                   // c no longer used — hidden everywhere
+  showEl('sect-pbar',   mid&&!ps);
+  showEl('sect-market', S.tab==='markt');
+  showEl('story-btn',   S.tab==='markt');
+  // Keep n-regime badge in sync whenever sidebar is visible
+  const badge=document.getElementById('v-n-regime');
+  if(badge){
+    const rS=S.n<0.95?['Abnehmend (DRS)',C.orange]:S.n>1.05?['Zunehmend (IRS)',C.green]:['Konstant (CRS)',C.cyan];
+    badge.textContent=rS[0]; badge.style.color=rS[1];
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   LEGEND HELPER
+════════════════════════════════════════════════════════ */
+function setLegend(items){
+  document.getElementById('leg-body').innerHTML=items.map(([type,color,label])=>{
+    let sw;
+    if(type==='line') sw=`<div class="leg-line" style="background:${color}"></div>`;
+    else if(type==='dash') sw=`<div class="leg-dash" style="border-color:${color}"></div>`;
+    else if(type==='area') sw=`<div class="leg-area" style="background:${color}"></div>`;
+    else               sw=`<div class="leg-dot"  style="background:${color}"></div>`;
+    return `<div class="leg-row">${sw}<span>${label}</span></div>`;
+  }).join('');
+}
+function setInsight(html){document.getElementById('insight').innerHTML=html;}
+
+/* ════════════════════════════════════════════════════════
+   TAB 1 — KOSTEN  (three stacked panels: TC / TDK / GK)
+════════════════════════════════════════════════════════ */
+function drawKosten(){
+  ctx.clearRect(0,0,CW,CH);
+  const GAP=7;
+  const panH=Math.floor((CH-2*GAP)/3);
+
+  // ── Fixed x-scale: users can track minimum moving as FK / n change ──
+  const QMAX=50, xTick=10;
+
+  // ── Nice y-step helper ──
+  const ns=v=>v<=5?1:v<=12?2:v<=30?5:v<=60?10:v<=150?20:v<=300?50:100;
+  const niceMax=(raw,factor)=>{const s=ns(raw*factor);return Math.ceil(raw*factor/s)*s;};
+
+  // ── Auto-scale y-axes from actual data ──
+  const QS=0.5;
+  const tcVals=[], acVals=[], mcVals=[];
+  const dq=(QMAX-QS)/300;
+  for(let q=QS;q<=QMAX+dq*.1;q+=dq){
+    tcVals.push(TC(q));
+    const av=TDK(q); if(isFinite(av)&&av<1e5) acVals.push(av);
+    const gv=GK(q);  if(isFinite(gv)&&gv<1e5) mcVals.push(gv);
+  }
+  const tcYmax=niceMax(Math.max(...tcVals),1.12);
+  const acYmax=Math.min(niceMax(Math.max(...acVals),1.18),500);
+  const mcYmax=Math.min(niceMax(Math.max(...mcVals),1.18),500);
+  const tcStep=ns(tcYmax); const acStep=ns(acYmax); const mcStep=ns(mcYmax);
+
+  // ── TDK minimum (DRS only: n<1) ──
+  let Qmin=NaN, Pmin_ac=NaN, Pmin_mc=NaN;
+  let Qmin_exact=NaN;  // may be outside QMAX
+  if(S.n<0.98){
+    const qm=Math.pow(S.FK/(S.a*(1/S.n-1)),S.n);
+    if(isFinite(qm)&&qm>0){ Qmin_exact=qm; if(qm<QMAX){ Qmin=qm; Pmin_ac=TDK(qm); Pmin_mc=GK(qm); } }
+  }
+
+  // ── Panel offsets ──
+  const y0=0, y1=panH+GAP, y2=2*(panH+GAP);
+  const padT={l:62,r:18,t:17,b:4};
+  const padM={l:62,r:18,t:4, b:4};
+  const padB={l:62,r:18,t:4, b:42};
+  const mTC=makeMap(0,QMAX,0,tcYmax,padT,panH,y0);
+  const mAC=makeMap(0,QMAX,0,acYmax,padM,panH,y1);
+  const mGK=makeMap(0,QMAX,0,mcYmax,padB,panH,y2);
+
+  // helpers
+  function sep(y){
+    ctx.save(); ctx.strokeStyle=C.bghl; ctx.lineWidth=1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(CW,y); ctx.stroke(); ctx.restore();
+  }
+
+  // ════ PANEL 1 — TC ════
+  drawGrid(mTC,xTick,tcStep);
+  drawAxes(mTC,'','TC (€)',xTick,tcStep,undefined,undefined,{noXLabels:true});
+  drawCurve(TC,0,QMAX,mTC,C.blue,2.5);
+  if(S.FK<tcYmax){
+    dot(0,S.FK,mTC,4,C.blue+'cc','white');
+    ctx.save(); ctx.fillStyle=C.blue+'bb'; ctx.font='9px "DM Sans"'; ctx.textAlign='left';
+    ctx.fillText('FK='+S.FK.toFixed(0),mTC.x(QMAX*.02),mTC.y(S.FK)-5); ctx.restore();
+  }
+  txt('TC',QMAX*.72,TC(QMAX*.72),mTC,C.blue,'left','600 10px "DM Sans"');
+  sep(y1-GAP/2);
+
+  // ════ PANEL 2 — TDK ════
+  drawGrid(mAC,xTick,acStep);
+  drawAxes(mAC,'','TDK (€/St.)',xTick,acStep,undefined,undefined,{noXLabels:true});
+  drawCurve(TDK,1,QMAX,mAC,C.green,2.5);
+  drawCurveDash(GK,0.3,QMAX,mAC,C.orange,1.2,[3,3]);
+  if(!isNaN(Qmin)&&Pmin_ac<acYmax){
+    dropLines(Qmin,Pmin_ac,mAC,C.red+'55');
+    dot(Qmin,Pmin_ac,mAC,6,C.red,'white');
+    ctx.save(); ctx.fillStyle=C.red; ctx.font='600 9px "DM Sans"'; ctx.textAlign='left';
+    ctx.fillText('Min Q='+fmt(Qmin,1),mAC.x(Qmin)+8,mAC.y(Pmin_ac)-3);
+    ctx.fillText('TDK='+fmt(Pmin_ac,1),mAC.x(Qmin)+8,mAC.y(Pmin_ac)+9); ctx.restore();
+  }
+  const acLq=QMAX*.78; if(TDK(acLq)<acYmax) txt('TDK',acLq,TDK(acLq),mAC,C.green,'left','600 10px "DM Sans"');
+  sep(y2-GAP/2);
+
+  // ════ PANEL 3 — GK ════
+  drawGrid(mGK,xTick,mcStep);
+  drawAxes(mGK,'Menge Q','GK (€/St.)',xTick,mcStep);
+  drawCurve(GK,0.1,QMAX,mGK,C.orange,2.5);
+  drawCurveDash(TDK,1,QMAX,mGK,C.green,1.2,[3,3]);
+  if(!isNaN(Qmin)&&Pmin_mc<mcYmax){
+    dropLines(Qmin,Pmin_mc,mGK,C.red+'55');
+    dot(Qmin,Pmin_mc,mGK,6,C.red,'white');
+    ctx.save(); ctx.fillStyle=C.red; ctx.font='600 9px "DM Sans"'; ctx.textAlign='left';
+    ctx.fillText('GK=TDK',mGK.x(Qmin)+8,mGK.y(Pmin_mc)-2); ctx.restore();
+  }
+  if(Math.abs(S.n-1)<0.05){
+    const gv=S.a; if(gv<mcYmax)
+      txt('GK = '+fmt(gv,1)+' (konstant)',QMAX*.35,gv,mGK,C.orange,'left','italic 9px "DM Sans"');
+  }
+  const mcLq=QMAX*.78;
+  if(isFinite(GK(mcLq))&&GK(mcLq)<mcYmax) txt('GK',mcLq,GK(mcLq),mGK,C.orange,'left','600 10px "DM Sans"');
+
+  // ── Regime & Legend ──
+  const rName = S.n<0.95 ? 'Abnehmende Skalenerträge' : S.n>1.05 ? 'Zunehmende Skalenerträge' : 'Konstante Skalenerträge';
+  const rShort= S.n<0.95 ? 'Abnehmend (DRS)' : S.n>1.05 ? 'Zunehmend (IRS)' : 'Konstant (CRS)';
+  const rCol  = S.n<0.95 ? C.orange : S.n>1.05 ? C.green : C.cyan;
+  const badge=document.getElementById('v-n-regime');
+  if(badge){ badge.textContent=rShort; badge.style.color=rCol; }
+
+  setLegend([
+    ['line',C.blue,  'Gesamtkosten (TC)'],
+    ['line',C.green, 'Durchschnittskosten (TDK)'],
+    ['line',C.orange,'Grenzkosten (GK)'],
+    ['dash',C.orange,'GK in TDK-Panel'],
+    ['dash',C.green, 'TDK in GK-Panel'],
+    ['dot', C.red,   'Minimum: TDK = GK'],
+  ]);
+
+  let minInfo='';
+  if(S.n>1.05){
+    // IRS: TDK − GK = FK/Q + a·Q^(1/n−1)·(1−1/n) > 0 always → no crossing
+    minInfo=`<span style="color:${C.green}"><strong>Kein Schnittpunkt bei IRS!</strong></span><br>
+      TDK − GK = FK/Q + a·Q<sup>1/n−1</sup>·(1−1/n)<br>
+      Beide Terme &gt; 0 für n &gt; 1 → TDK &gt; GK stets.<br>
+      <em>GK liegt vollständig unter der TDK.</em>`;
+  } else if(Math.abs(S.n-1)<0.05){
+    // CRS: TDK − GK = FK/Q > 0 always
+    minInfo=`<span style="color:${C.cyan}"><strong>Kein Schnittpunkt bei CRS</strong></span><br>
+      TDK − GK = FK/Q &gt; 0 stets.<br>
+      TDK → GK = a für Q → ∞ (asymptotisch).`;
+  } else if(!isNaN(Qmin)){
+    minInfo=`TDK-Min: Q = <strong>${fmt(Qmin,1)}</strong>,  TDK = GK = <strong>${fmt(Pmin_ac,1)}</strong>`;
+  } else if(!isNaN(Qmin_exact)){
+    minInfo=`TDK-Min bei Q = <strong>${fmt(Qmin_exact,1)}</strong><br>
+      <em>(rechts vom angezeigten Bereich)</em>`;
+  }
+
+  setInsight(`
+    <strong>Schnittpunkt GK = TDK:</strong><br>
+    nur bei DRS (n &lt; 1), wo GK steigt.<br>
+    TDK − GK = FK/Q + a·Q<sup>1/n−1</sup>·(1−1/n)<br>
+    • n &lt; 1 → (1−1/n) &lt; 0 → GK übersteigt TDK bei großem Q → <strong>Schnittpunkt ✓</strong><br>
+    • n = 1 → (1−1/n) = 0 → TDK − GK = FK/Q &gt; 0 stets<br>
+    • n &gt; 1 → (1−1/n) &gt; 0 → TDK − GK &gt; 0 stets<br><br>
+    <strong>TC = FK + a·Q<sup>1/n</sup></strong>,  n = <strong>${fmt(S.n,2)}</strong><br>
+    <span style="color:${rCol}"><strong>${rName}</strong></span><br><br>
+    ${minInfo}${Math.abs(S.n-1)<0.05?'<br><span style="color:'+C.cyan+'">n=1: GK konstant, TC linear</span>':''}${S.n>1.05?'<br><br><span style="color:'+C.green+'">⚠ IRS: sinkende GK → kein<br>stabiles Wettbewerbsgleich-<br>gewicht für eine Firma</span>':''}
+  `);
+}
+
+/* ════════════════════════════════════════════════════════
+   TAB 2 — NACHFRAGE & ISOGEWINNKURVEN
+════════════════════════════════════════════════════════ */
+function drawNachfrage(){
+  ctx.clearRect(0,0,CW,CH);
+  const pad={l:62,r:18,t:22,b:50};
+  const QMAX=50, PMAX=10;
+  const m=makeMap(0,QMAX,0,PMAX,pad);
+
+  drawGrid(m,2,2);
+  drawAxes(m,'Menge Q','Preis P',2,2);
+
+  if(S.mode==='preissetzer'){
+    // ── Numerical Q* maximising π = PD(Q)·Q − TC(Q) ──
+    const qLim=Math.min(S.alpha/S.beta-0.05, QMAX*0.95);
+    let bestPi=-Infinity, Qopt=1;
+    for(let i=1;i<=800;i++){
+      const q=0.05+(qLim-0.05)*i/800;
+      if(PD(q)<=0) break;
+      const pi=PD(q)*q-TC(q);
+      if(pi>bestPi){bestPi=pi;Qopt=q;}
+    }
+    const Popt=PD(Qopt);
+    const piOpt=Popt*Qopt-TC(Qopt);
+
+    // ── TDK curve = break-even boundary (P = TDK ↔ π = 0) ──
+    drawCurveDash(TDK,0.5,Math.min(S.alpha/S.beta,QMAX),m,C.green,2,[4,3]);
+    // Label TDK at a readable position
+    const tdkLq=QMAX*.55;
+    if(isFinite(TDK(tdkLq))&&TDK(tdkLq)<PMAX*.9)
+      txt('TDK (Break-even)',tdkLq,TDK(tdkLq),m,C.green,'left','italic 9px "DM Sans"');
+
+    // ── Find demand×TDK crossing (break-even Q for the firm) ──
+    let Qbe=NaN;
+    try{
+      const f2=q=>PD(q)-TDK(q);
+      const choke=S.alpha/S.beta-0.2;
+      for(let i=1;i<=500;i++){
+        const qa=0.5+(choke-0.5)*(i-1)/500;
+        const qb=0.5+(choke-0.5)*i/500;
+        if(PD(qb)<=0) break;
+        if(f2(qa)*f2(qb)<=0&&isFinite(f2(qa))&&isFinite(f2(qb))){
+          Qbe=bisect(f2,0,qa,qb); break;
+        }
+      }
+    }catch(e){}
+    if(!isNaN(Qbe)&&Qbe>0&&Qbe<QMAX){
+      const Pbe=PD(Qbe);
+      if(Pbe>0&&Pbe<PMAX){
+        dot(Qbe,Pbe,m,5,C.green,'white');
+        txt('BE',Qbe,Pbe,m,C.green+'cc','left','600 9px "DM Sans"');
+      }
+    }
+
+    // ── GK curve (iso-profit minima) ──
+    drawCurveDash(GK,0.1,QMAX,m,C.orange,1.5,[3,3]);
+
+    // ── Demand curve (drawn last so it's on top) ──
+    drawCurve(PD,0,Math.min(S.alpha/S.beta,QMAX),m,C.blue,2.5);
+
+    // ── Iso-profit curves: P = [π + TC(Q)] / Q = π/Q + TDK(Q) ──
+    const levels=[.25,.5,.75,1].map(f=>piOpt*f);
+    levels.forEach((pi,i)=>{
+      const isOpt=(i===3);
+      drawCurve(q=>isoPNfn(q,pi),0.1,QMAX,m,
+        isOpt?C.cyan:C.comment, isOpt?2:1.2);
+    });
+
+    // ── Tangency optimum E ──
+    if(Qopt>0&&Qopt<QMAX&&Popt>0&&Popt<PMAX){
+      dropLines(Qopt,Popt,m,C.red+'55');
+      dot(Qopt,Popt,m,7,C.red,'white');
+      txt('E',Qopt,Popt,m,C.red,'left');
+    }
+
+    // labels
+    const dlq=QMAX*.52;
+    if(PD(dlq)>0&&PD(dlq)<PMAX)
+      txt('Nachfrage (ZBS)',dlq,PD(dlq),m,C.blue,'left','600 9.5px "DM Sans"');
+    txt('← Isogewinnkurven',0.8,PMAX*.92,m,C.comment,'left','italic 9px "DM Sans"');
+    const gkLq=QMAX*.78;
+    if(isFinite(GK(gkLq))&&GK(gkLq)<PMAX)
+      txt('GK',gkLq,GK(gkLq),m,C.orange,'left','italic 9px "DM Sans"');
+
+    // ── π level annotations ──
+    levels.forEach((pi,i)=>{
+      if(pi<=0) return;
+      const isOpt=(i===3);
+      // find Q where iso-profit = PMAX*0.82 (label near top)
+      const lq=bisect(q=>isoPNfn(q,pi)-PMAX*.78,0.05,2);
+      if(lq>0.05&&lq<2&&isoPNfn(lq,pi)<PMAX){
+        txt(`π=${fmt(pi,0)}`,lq,PMAX*.82,m,
+          isOpt?C.cyan:C.comment,'left',(isOpt?'600 ':'')+'9px "DM Sans"');
+      }
+    });
+
+    setLegend([
+      ['line',C.blue,   'Nachfragekurve (ZBS)'],
+      ['dash',C.green,  'TDK = Isogewinn(π=0) — Break-even'],
+      ['line',C.comment,'Isogewinnkurven (π < π*)'],
+      ['line',C.cyan,   'Optimale Isogewinnkurve'],
+      ['dash',C.orange, 'GK (Minimum der Isogewinnkurven)'],
+      ['dot', C.red,    'Optimum E (GRS = GRT)'],
+      ['dot', C.green,  'Break-even-Punkt (BE)'],
+    ]);
+
+    const isLossE = Popt < TDK(Qopt);
+    // Lerner index based on elasticity at optimum Q
+    const epsAtOpt = PD(Qopt)/(S.beta*Qopt);  // ε = P/(β·Q) for linear demand
+    setInsight(`
+      <strong>Isogewinnkurve — Herleitung:</strong><br>
+      π = P·Q − TC → <strong>P = π/Q + TDK(Q)</strong><br>
+      <em>TDK-Kurve = Grenze π = 0</em><br><br>
+      <strong>Break-even:</strong><br>
+      E über TDK → profitabel (P* &gt; TDK)<br>
+      E unter TDK → Verlust (P* &lt; TDK)<br>
+      ${!isNaN(Qbe)?`BE bei Q = ${fmt(Qbe,1)}<br>`:''}
+      <br>
+      ε = ${fmt(S.eps,1)} → β = ${fmt(S.beta,3)}<br>
+      Q* = ${fmt(Qopt,2)}, P* = ${fmt(Popt,2)}<br>
+      TDK(Q*) = ${fmt(TDK(Qopt),2)}<br>
+      <span style="color:${isLossE?C.red:C.orange}">
+        ${isLossE?'⚠ Verlust: P* &lt; TDK':'✓ Gewinn: P* &gt; TDK'}
+      </span><br>
+      π* = ${fmt(piOpt,2)}<br><br>
+      <em>IRS: große Menge nötig, damit<br>
+      TDK unter Nachfragekurve fällt</em>
+    `);
+
+  } else {
+    // ── PREISNEHMER — TDK always visible, all regimes ──
+    const isIRS=S.n>1.05, isCRS=Math.abs(S.n-1)<0.05, isDRS=S.n<0.95;
+
+    // ── Find all crossings where TDK = P̄ ──
+    const crossings=[];
+    try{
+      const fc=q=>TDK(q)-S.P_bar;
+      for(let i=1;i<=600;i++){
+        const qa=0.3+(QMAX-0.3)*(i-1)/600;
+        const qb=0.3+(QMAX-0.3)*i/600;
+        if(!isFinite(fc(qa))||!isFinite(fc(qb))) continue;
+        if(fc(qa)*fc(qb)<=0) crossings.push(bisect(fc,0,qa,qb));
+      }
+    }catch(e){}
+    const Qbe1=crossings[0]??NaN;   // first crossing: loss→profit
+    const Qbe2=crossings[1]??NaN;   // second crossing (DRS only): profit→loss
+
+    // ── Shade profitable zone where P̄ > TDK (green) ──
+    if(!isNaN(Qbe1)&&Qbe1<QMAX){
+      const shadeEnd=(!isNaN(Qbe2)&&Qbe2<QMAX)?Qbe2:QMAX;
+      shadeArea(()=>S.P_bar,TDK,Qbe1,shadeEnd,m,C.green,0.13);
+    }
+
+    // ── TDK — always drawn, dashed green ──
+    drawCurveDash(TDK,0.3,QMAX,m,C.green,2.2,[5,3]);
+
+    // ── GK — always drawn ──
+    drawCurve(GK,0.1,QMAX,m,C.orange,2.5);
+
+    // ── P̄ — always drawn ──
+    hline(S.P_bar,0,QMAX,m,C.blue,2.5);
+
+    // ── Break-even crossing dots ──
+    if(!isNaN(Qbe1)&&Qbe1>0&&Qbe1<QMAX&&S.P_bar<PMAX){
+      dot(Qbe1,S.P_bar,m,6,C.green,'white');
+      txt('Q_BE',Qbe1,S.P_bar,m,C.green,'left','600 9px "DM Sans"');
+    }
+    if(!isNaN(Qbe2)&&Qbe2>0&&Qbe2<QMAX&&S.P_bar<PMAX)
+      dot(Qbe2,S.P_bar,m,5,C.green+'99','white');
+
+    // ── DRS: iso-profit family + TDK minimum + optimum E ──
+    if(isDRS){
+      const Qopt=Qpn(), piOpt=piPn();
+      // Iso-profit curves: below opt, zero-profit (=TDK), optimal
+      [piOpt-Math.max(8,Math.abs(piOpt)*0.7), 0, piOpt]
+        .filter(pi=>isFinite(pi)&&pi>-S.FK)
+        .forEach((pi,i,arr)=>{
+          const isOpt=i===arr.length-1&&piOpt>0.5;
+          drawCurve(q=>isoPNfn(q,pi),0.3,QMAX,m,
+            isOpt?C.cyan:C.comment, isOpt?2:1.2);
+        });
+
+      // TDK minimum = long-run zero-profit competitive price
+      const Qtdkmin=Math.pow(S.FK/(S.a*(1/S.n-1)),S.n);
+      if(isFinite(Qtdkmin)&&Qtdkmin>0&&Qtdkmin<QMAX){
+        const Ptdkmin=TDK(Qtdkmin);
+        if(Ptdkmin<PMAX){
+          dot(Qtdkmin,Ptdkmin,m,7,C.green,'white');
+          txt('P=GK=TDK',Qtdkmin,Ptdkmin,m,C.green,'left','600 9px "DM Sans"');
+        }
+      }
+      // Optimum E
+      if(Qopt>0&&Qopt<QMAX&&S.P_bar<PMAX){
+        dropLines(Qopt,S.P_bar,m,C.red+'55');
+        dot(Qopt,S.P_bar,m,7,C.red,'white');
+        txt('E: P̄=GK',Qopt,S.P_bar,m,C.red,'left');
+      }
+    } else {
+      // IRS/CRS: small inline note — no big overlay so TDK stays visible
+      ctx.save();
+      ctx.fillStyle=C.red+'bb'; ctx.font='600 9px "DM Sans"'; ctx.textAlign='left';
+      ctx.fillText('⚠ GK fällt → kein stabiles Wettbewerbsgleichgewicht',
+        m.x(QMAX*.02), m.y(PMAX*.04));
+      ctx.restore();
+    }
+
+    // ── Curve labels ──
+    txt(`P̄ = ${fmt(S.P_bar,1)}`,QMAX*.88,S.P_bar,m,C.blue,'right','600 9.5px "DM Sans"');
+    // GK label: find readable y
+    const gkLq=QMAX*.72; if(isFinite(GK(gkLq))&&GK(gkLq)<PMAX*0.92) txt('GK',gkLq,GK(gkLq),m,C.orange,'left');
+    // TDK label: pick a spot in the middle where curve is in range
+    const tdkLq=QMAX*.48;
+    if(isFinite(TDK(tdkLq))&&TDK(tdkLq)<PMAX*0.88&&TDK(tdkLq)>0)
+      txt('TDK',tdkLq,TDK(tdkLq),m,C.green,'left','600 10px "DM Sans"');
+
+    // ── Legend ──
+    const legPn=[
+      ['line',C.blue,  'Marktpreis P̄'],
+      ['dash',C.green, 'TDK — Break-even-Grenze (π=0)'],
+      ['line',C.orange,'GK — Wettbewerbsbedingung (P=GK)'],
+      ['area',C.green, 'Gewinnzone: P̄ > TDK'],
+    ];
+    if(isDRS){
+      legPn.push(['line',C.comment,'Isogewinnkurven']);
+      legPn.push(['dot', C.red,   'Optimum E: P̄ = GK']);
+      legPn.push(['dot', C.green, 'Langfrist-Nullgewinn: P=GK=TDK']);
+    }
+    setLegend(legPn);
+
+    // ── Insight ──
+    const Qtdkmin_ins=isDRS?Math.pow(S.FK/(S.a*(1/S.n-1)),S.n):NaN;
+    const Pmin_ins=!isNaN(Qtdkmin_ins)?TDK(Qtdkmin_ins):NaN;
+    setInsight(isIRS?`
+      <strong style="color:${C.orange}">IRS: Hohe Menge nötig!</strong><br>
+      TDK fällt mit Q → erst ab Q_BE profitabel.<br>
+      Q_BE = ${isNaN(Qbe1)?'—':fmt(Qbe1,1)} (wo P̄ = TDK)<br><br>
+      <strong>Aber: kein Wettbewerbsgleichgewicht</strong><br>
+      GK fällt ebenfalls → GK &lt; P̄ für alle Q<br>
+      → Jede weitere Einheit erhöht Gewinn<br>
+      → Preisnehmer würde ∞ produzieren<br><br>
+      <em>IRS erfordert Marktmacht (Preissetzer)<br>
+      oder staatliche Regulierung</em>
+    `:isCRS?`
+      <strong style="color:${C.cyan}">CRS: TDK → GK asymptotisch</strong><br>
+      TDK = FK/Q + GK → GK (für Q→∞)<br>
+      TDK &gt; GK stets (wegen FK &gt; 0)<br>
+      Q_BE = ${isNaN(Qbe1)?'—':fmt(Qbe1,1)} (P̄ = TDK)<br><br>
+      <strong>Kein stabiles Gleichgewicht:</strong><br>
+      GK = konstant = P̄ überall erfüllbar<br>
+      → kein eindeutiges Mengenoptimum
+    `:`
+      <strong style="color:${C.green}">DRS: Stabiles Gleichgewicht</strong><br>
+      TDK-Minimum: P̄_min = ${isNaN(Pmin_ins)?'—':fmt(Pmin_ins,2)}<br>
+      P̄ &gt; P̄_min → <span style="color:${C.green}">Gewinnzone vorhanden</span><br>
+      Q_BE = ${isNaN(Qbe1)?'—':fmt(Qbe1,1)} (Eintritt in Gewinnzone)<br><br>
+      <strong>Wettbewerbsgleichgewicht:</strong><br>
+      P = GK (Mengenentscheidung)<br>
+      P ≥ TDK (Rentabilität)<br>
+      Langfristig: P = GK = TDK_min<br>
+      Q* = ${fmt(Qpn(),2)}, π = ${fmt(piPn(),2)}
+    `);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   TAB 3 — GEWINNMAXIMIERUNG GE = GK
+════════════════════════════════════════════════════════ */
+function drawGewinn(){
+  ctx.clearRect(0,0,CW,CH);
+  const pad={l:62,r:18,t:22,b:50};
+  const QMAX=50, PMAX=10;
+  const m=makeMap(0,QMAX,0,PMAX,pad);
+
+  drawGrid(m,2,2);
+  drawAxes(m,'Menge Q','Preis P',2,2);
+
+  if(S.mode==='preissetzer'){
+    // ── Numerical Q*: maximise π = PD(Q)·Q − TC(Q) ──
+    const qLim=Math.min(S.alpha/S.beta-0.05, QMAX*0.95);
+    let bestPi=-Infinity, Qopt=1;
+    for(let i=1;i<=1000;i++){
+      const q=0.05+(qLim-0.05)*i/1000;
+      if(PD(q)<=0) break;
+      const pi_=PD(q)*q-TC(q);
+      if(pi_>bestPi){bestPi=pi_;Qopt=q;}
+    }
+    const Popt=PD(Qopt);
+    const GKopt=GK(Qopt);       // GK at optimal Q (general, depends on n)
+    const piOpt=bestPi;
+    const isLoss=piOpt<-0.5;
+
+    // Shade markup/loss area (behind curves)
+    if(!isLoss) shadeRect(0,GKopt,Qopt,Popt,m,C.red,0.1);
+    else        shadeRect(0,Popt,Qopt,Math.min(TDK(Qopt),PMAX),m,C.red,0.1);
+
+    // Demand, GE, GK (general curve — not flat)
+    drawCurve(PD,0,Math.min(S.alpha/S.beta,QMAX),m,C.blue,2.5);
+    drawCurve(GE,0,S.alpha/(2*S.beta),m,C.green,2.5);
+    drawCurve(GK,0.1,QMAX,m,C.orange,2.5);
+
+    // Drop lines
+    dropLines(Qopt,Popt,m,C.red+'44');
+    vline(Qopt,GKopt,Popt,m,C.red+'66',1);
+
+    dot(Qopt,Popt,m,7,C.red,'white');
+    dot(Qopt,GKopt,m,5,C.orange+'bb','white');
+    dot(Qopt,GE(Qopt),m,5,C.green+'bb','white');
+
+    // Markup bracket
+    ctx.save();
+    ctx.strokeStyle=C.red+'88'; ctx.lineWidth=1; ctx.setLineDash([2,2]);
+    ctx.beginPath(); ctx.moveTo(m.x(Qopt*1.12),m.y(GKopt));
+                     ctx.lineTo(m.x(Qopt*1.12),m.y(Popt)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=C.red+'cc'; ctx.font='italic 9px "DM Sans"'; ctx.textAlign='left';
+    ctx.fillText('Aufschlag',m.x(Qopt*1.14),m.y((Popt+GKopt)/2)+3);
+    ctx.restore();
+
+    // Labels
+    const dlq=QMAX*.52;
+    if(PD(dlq)>0) txt('P(Q)',dlq,PD(dlq),m,C.blue,'left','600 9.5px "DM Sans"');
+    txt('GE(Q)',QMAX*.25,GE(QMAX*.25),m,C.green,'left','600 9.5px "DM Sans"');
+    const gkLbl=QMAX*.7; if(GK(gkLbl)<PMAX) txt('GK(Q)',gkLbl,GK(gkLbl),m,C.orange,'left','600 9px "DM Sans"');
+    txt('E',Qopt,Popt,m,C.red,'left');
+
+    // Lerner annotation
+    const elas=Popt/(S.beta*Qopt);
+    const mu=Popt>0?(Popt-GKopt)/Popt:0;
+    ctx.save(); ctx.fillStyle=C.red+'cc';
+    ctx.font='italic 9px "DM Sans"'; ctx.textAlign='center';
+    ctx.fillText(`Lerner: (P*−GK*)/P* = 1/ε  →  ${fmt(mu,2)} = ${fmt(1/elas,2)}`,
+      m.x(QMAX/2),m.y(PMAX*.97));
+    ctx.restore();
+
+    setLegend([
+      ['line',C.blue,  'Nachfragekurve P(Q)'],
+      ['line',C.green, 'Grenzertrag GE(Q)'],
+      ['line',C.orange,'Grenzkosten GK(Q) — allgemein'],
+      ['dot', C.red,   'Optimum E: GE = GK'],
+      ['area',C.red,   isLoss?'Verlust':'Preisaufschlag (P*−GK*)'],
+    ]);
+    setInsight(`
+      <strong>GE = GK (Preissetzer)</strong><br>
+      GE = P(Q) + Q·P'(Q) &lt; Nachfrage<br>
+      (+) mehr verkaufen: Erlös steigt<br>
+      (−) Preis für alle Einheiten sinkt<br><br>
+      Q* = <strong>${fmt(Qopt,2)}</strong><br>
+      P* = <strong>${fmt(Popt,2)}</strong><br>
+      GK* = <strong>${fmt(GKopt,2)}</strong><br>
+      TDK* = ${fmt(TDK(Qopt),2)}<br>
+      ${isLoss?`<span style="color:${C.red}">⚠ Verlust = ${fmt(-piOpt,2)}</span>`:`Gewinn = ${fmt(piOpt,2)}`}<br>
+      Aufschlag = ${fmt(mu*100,1)} %<br>
+      Elastizität ε = ${fmt(elas,2)}<br>
+      Lerner: ${fmt(mu,3)} = 1/ε = ${fmt(1/elas,3)}
+    `);
+
+  } else {
+    // ── PREISNEHMER ──
+    const Qopt=Qpn();
+    const pi=piPn();
+    const Qtdkmin=S.n<0.98?Math.pow(S.FK/(S.a*(1/S.n-1)),S.n):Infinity;
+    const Ptdkmin=GK(Qtdkmin);
+
+    // IRS/CRS: no equilibrium
+    if(S.n>=0.98){
+      drawCurve(GK,0.1,QMAX,m,C.orange,2.5);
+      hline(S.P_bar,0,QMAX,m,C.green,2.5);
+      txt(`GE = P̄ = ${fmt(S.P_bar,1)}`,QMAX*.85,S.P_bar,m,C.green,'right','600 9.5px "DM Sans"');
+      const gkL=QMAX*.65; if(GK(gkL)<PMAX) txt('GK',gkL,GK(gkL),m,C.orange,'left');
+      drawNoEqOverlay(m);
+      setLegend([['line',C.green,'GE = P̄ (horizontal)'],['line',C.orange,'GK(Q) — fällt bei IRS']]);
+      setInsight(`<strong>Kein Wettbewerbsgleichgewicht!</strong><br>
+        GE = P̄ ist horizontal.<br>
+        Bei IRS: GK fällt immer unter P̄<br>
+        → GE &gt; GK für alle Q &gt; Q₀<br>
+        → Gewinn steigt unbegrenzt<br>
+        → kein Optimum für Preisnehmer<br><br>
+        <em>Nur DRS (n &lt; 1) hat stabiles Angebot</em>`);
+      return;
+    }
+
+    drawCurve(GK,0,QMAX,m,C.orange,2.5);
+    hline(S.P_bar,0,QMAX,m,C.green,2.5);
+
+    // GK above TDK-min = supply curve (highlight)
+    if(Ptdkmin<PMAX){
+      ctx.save(); ctx.strokeStyle=C.green; ctx.lineWidth=4; ctx.globalAlpha=0.3;
+      ctx.beginPath();
+      ctx.moveTo(m.x(Qtdkmin),m.y(Ptdkmin));
+      for(let q=Qtdkmin;q<=QMAX;q+=0.05){
+        const p=GK(q); if(p>PMAX) break;
+        ctx.lineTo(m.x(q),m.y(p));
+      }
+      ctx.stroke(); ctx.restore();
+      txt('Angebotskurve',Qtdkmin+0.3,Ptdkmin+0.3,m,C.green,'left','italic 9px "DM Sans"');
+    }
+
+    if(Qopt>0&&Qopt<QMAX&&S.P_bar<PMAX){
+      dropLines(Qopt,S.P_bar,m,C.red+'44');
+      dot(Qopt,S.P_bar,m,7,C.red,'white');
+      txt('E: GK = P̄',Qopt,S.P_bar,m,C.red,'left');
+    }
+
+    txt(`GE = P̄ = ${fmt(S.P_bar,1)}`,QMAX*.85,S.P_bar,m,C.green,'right','600 9.5px "DM Sans"');
+    const gklq=QMAX*.7; if(GK(gklq)<PMAX) txt('GK(Q)',gklq,GK(gklq),m,C.orange,'left');
+
+    setLegend([
+      ['line',C.green, 'GE = P̄ (horizontal)'],
+      ['line',C.orange,'Grenzkosten GK(Q)'],
+      ['dot', C.red,   'Optimum E: GK = P̄'],
+    ]);
+    setInsight(`
+      <strong>GE = GK (Preisnehmer)</strong><br>
+      GE = P̄ — der Markt setzt den Preis<br>
+      Kein Preisaufschlag: <strong>P = GK</strong><br>
+      Marktmacht = 0<br><br>
+      Q* = <strong>${fmt(Qopt,2)}</strong><br>
+      Gewinn π = ${fmt(pi,2)}<br><br>
+      GK-Kurve ab TDK-Minimum<br>
+      = <em>Angebotskurve des Unternehmens</em>
+    `);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   TAB 4 — WOHLFAHRT
+════════════════════════════════════════════════════════ */
+function drawWohlfahrt(){
+  ctx.clearRect(0,0,CW,CH);
+  const pad={l:62,r:18,t:22,b:50};
+  const QMAX=12;
+
+  if(S.mode==='preissetzer'){
+    // ── Numerical Q* (maximize π = PD·Q − TC) ──
+    const qLim=Math.min(S.alpha/S.beta-0.05, QMAX*0.95);
+    let bestPi=-Infinity, Qopt=1;
+    for(let i=1;i<=1000;i++){
+      const q=0.05+(qLim-0.05)*i/1000;
+      if(PD(q)<=0) break;
+      const pi_=PD(q)*q-TC(q);
+      if(pi_>bestPi){bestPi=pi_;Qopt=q;}
+    }
+    const Popt=PD(Qopt);
+    const piOpt=bestPi;
+    const TDKopt=TDK(Qopt);
+    const isLoss=piOpt<-0.5;
+    const isIRS=S.n>1.05;
+
+    // ── Dynamic PMAX — ensure TDK(Q*) is visible if loss ──
+    const pmRaw=Math.max(S.alpha, isLoss?TDKopt*1.12:Popt*1.3);
+    const PMAX=Math.max(10, Math.ceil(pmRaw/2)*2);
+    const yStep=PMAX<=10?2:PMAX<=20?4:PMAX<=40?5:10;
+    const m=makeMap(0,QMAX,0,PMAX,pad);
+    drawGrid(m,2,yStep);
+    drawAxes(m,'Menge Q','Preis P',2,yStep);
+
+    // ── Reference: Q_reg (IRS: TDK=P) or Q_eff (DRS: GK=P) ──
+    let Qref=NaN, Pref=NaN;
+    try{
+      const f=q=>PD(q)-(isIRS?TDK(q):GK(q));
+      const fA=f(Qopt+0.01), fB=f(Math.min(qLim*.98,QMAX));
+      if(isFinite(fA)&&isFinite(fB)&&fA*fB<0){
+        let lo=Qopt+0.01, hi=Math.min(qLim*.98,QMAX);
+        for(let i=0;i<80;i++){const mid=(lo+hi)/2; if(f(lo)*f(mid)<=0)hi=mid;else lo=mid;}
+        Qref=(lo+hi)/2; Pref=PD(Qref);
+      }
+    }catch(e){}
+
+    // ── Shading ──
+    shadeArea(PD,()=>Popt,0,Qopt,m,C.blue,0.22);
+    if(isLoss){
+      // loss rectangle: P* to TDK(Q*) over [0, Q*]
+      if(TDKopt<PMAX) shadeRect(0,Popt,Qopt,TDKopt,m,C.red,0.22);
+    } else {
+      // PR: TDK(Q*) to P* over [0, Q*]
+      if(TDKopt<PMAX) shadeRect(0,TDKopt,Qopt,Popt,m,C.orange,0.22);
+    }
+    if(!isNaN(Qref)&&Qref>Qopt+0.1){
+      shadeArea(PD,isIRS?TDK:GK,Qopt,Qref,m,C.red,0.28);
+    }
+
+    // ── Curves ──
+    drawCurve(PD,0,Math.min(S.alpha/S.beta,QMAX),m,C.blue,2.5);
+    drawCurve(GK,0.1,QMAX,m,C.orange,2);
+    drawCurveDash(TDK,0.8,QMAX,m,C.green,1.8,[5,3]);
+
+    hline(Popt,0,Qopt,m,C.red+'88',1);
+    vline(Qopt,0,Popt,m,C.red+'88',1);
+    if(isLoss&&TDKopt<PMAX) hline(TDKopt,0,Qopt,m,C.green+'88',1.2);
+    if(!isNaN(Qref)&&Pref<PMAX) vline(Qref,0,Pref,m,C.comment,1);
+
+    // ── Dots ──
+    dot(Qopt,Popt,m,7,C.red,'white');
+    if(isLoss&&TDKopt<PMAX) dot(Qopt,TDKopt,m,5,C.green,'white');
+    if(!isNaN(Qref)&&Pref<PMAX) dot(Qref,Pref,m,5,C.comment,'white');
+
+    // ── Labels ──
+    txt('E',Qopt,Popt,m,C.red,'left');
+    const dlq=QMAX*.5; if(PD(dlq)>0&&PD(dlq)<PMAX) txt('Nachfrage',dlq,PD(dlq),m,C.blue,'left','600 9.5px "DM Sans"');
+    const gklq=QMAX*.75; if(GK(gklq)<PMAX) txt('GK',gklq,GK(gklq),m,C.orange,'left','italic 9px "DM Sans"');
+    const tdklq=QMAX*.58; if(isFinite(TDK(tdklq))&&TDK(tdklq)<PMAX) txt('TDK',tdklq,TDK(tdklq),m,C.green,'left','italic 9px "DM Sans"');
+    if(!isNaN(Qref)&&Pref<PMAX) txt(isIRS?'Q_reg':'Q_eff',Qref,Pref,m,C.comment,'left','italic 9px "DM Sans"');
+    if(isLoss&&TDKopt<PMAX){
+      ctx.save(); ctx.textAlign='right'; ctx.font='9px "DM Sans"'; ctx.fillStyle=C.green+'cc';
+      ctx.fillText('TDK(Q*)',m.x(0)-3,m.y(TDKopt)+3); ctx.restore();
+    }
+
+    // Area labels
+    ctx.save(); ctx.font='600 9px "DM Sans"'; ctx.textAlign='center';
+    ctx.fillStyle=C.blue;
+    if(Qopt>0.5) ctx.fillText('KR',m.x(Qopt/2),m.y((PD(Qopt/4)+Popt)/2)+4);
+    if(isLoss&&TDKopt<PMAX*.95){
+      ctx.fillStyle=C.red;
+      ctx.fillText('Verlust',m.x(Qopt/2),m.y((Popt+Math.min(TDKopt,PMAX))/2)+4);
+    } else if(!isLoss&&TDKopt<PMAX){
+      ctx.fillStyle=C.orange;
+      ctx.fillText('PR',m.x(Qopt/2),m.y((Popt+TDKopt)/2)+4);
+    }
+    if(!isNaN(Qref)&&Qref>Qopt+0.5&&Pref<PMAX){
+      ctx.fillStyle=C.red;
+      ctx.fillText('DWL',m.x((Qopt+Qref)/2),m.y((Popt+Pref)/2)+4);
+    }
+    ctx.restore();
+
+    // Natural monopoly badge
+    if(isLoss){
+      ctx.save();
+      ctx.fillStyle=C.red; ctx.font='600 10px "DM Sans"'; ctx.textAlign='left';
+      ctx.fillText('⚠ Natürliches Monopol',m.x(Qopt+0.2),m.y(Popt)+18);
+      ctx.restore();
+    }
+
+    // ── Welfare numbers ──
+    const KR=0.5*Qopt*(S.alpha-Popt);
+    let DWL=0;
+    if(!isNaN(Qref)&&Qref>Qopt){
+      const nst=200, dq_=(Qref-Qopt)/nst;
+      for(let i=0;i<nst;i++){
+        const q1=Qopt+i*dq_, q2=q1+dq_;
+        const r1=isIRS?TDK(q1):GK(q1), r2=isIRS?TDK(q2):GK(q2);
+        DWL+=0.5*(PD(q1)-r1+PD(q2)-r2)*dq_;
+      }
+      DWL=Math.max(0,DWL);
+    }
+
+    setLegend([
+      ['line',C.blue,   'Nachfragekurve'],
+      ['line',C.orange, 'Grenzkosten GK'],
+      ['dash',C.green,  'Durchschnittskosten TDK'],
+      ['area',C.blue,   'Konsumentenrente (KR)'],
+      isLoss?['area',C.red,'Verlust des Monopolisten']:['area',C.orange,'Produzentenrente (PR)'],
+      ['area',C.red,    isIRS?'DWL (vs. TDK-Regulierung)':'Wohlfahrtsverlust (DWL)'],
+    ]);
+
+    const refNote=isNaN(Qref)?'keine Break-even-Menge'
+      :isIRS?`Q<sub>reg</sub>=${fmt(Qref,1)}, P<sub>reg</sub>=${fmt(Pref,2)} (P=TDK)`
+            :`Q<sub>eff</sub>=${fmt(Qref,1)}, P<sub>eff</sub>=${fmt(Pref,2)} (P=GK)`;
+
+    setInsight(`
+      ${isLoss
+        ? `<strong style="color:${C.red}">⚠ Natürliches Monopol</strong><br>
+           TDK(Q*) = ${fmt(TDKopt,2)} &gt; P* = ${fmt(Popt,2)}<br>
+           <span style="color:${C.red}">Verlust = ${fmt(-piOpt,2)}</span> — trotz Gewinnmax.!`
+        : `<strong>${isIRS?'IRS-Monopol (profitabel)':'Preissetzer — Wohlfahrt'}</strong><br>
+           P* = ${fmt(Popt,2)},  TDK = ${fmt(TDKopt,2)}<br>
+           <span style="color:${C.orange}">Gewinn = ${fmt(piOpt,2)}</span>`
+      }<br><br>
+      KR = <strong>${fmt(KR,2)}</strong><br>
+      ${isLoss?`Verlust = <strong style="color:${C.red}">${fmt(-piOpt,2)}</strong>`:`PR = <strong>${fmt(piOpt,2)}</strong>`}<br>
+      DWL ≈ <strong>${fmt(DWL,2)}</strong><br>
+      ${refNote}<br><br>
+      ${isIRS
+        ? isLoss
+          ? `<em>GK-Preis erzwingt noch größeren Verlust.<br>
+             Optionen: TDK-Regulierung (zweite Wahl),<br>
+             Staatssubvention, oder öffentl. Eigentum.</em>`
+          : `<em>IRS: P* &gt; TDK &gt; GK → profitabel, aber<br>
+             weniger Wohlfahrt als möglich.</em>`
+        : `<em>P* &gt; GK → DWL durch Marktmacht</em>`
+      }
+    `);
+
+  } else {
+    // ── PREISNEHMER ──
+    const PMAX=10;
+    const m=makeMap(0,QMAX,0,PMAX,pad);
+    drawGrid(m,2,2);
+    drawAxes(m,'Menge Q','Preis P',2,2);
+
+    if(S.n>=0.98){
+      drawCurve(GK,0.1,QMAX,m,C.orange,2.5);
+      hline(S.P_bar,0,QMAX,m,C.blue,2.5);
+      txt(`P̄ = ${fmt(S.P_bar,1)}`,QMAX*.85,S.P_bar,m,C.blue,'right','600 9.5px "DM Sans"');
+      drawNoEqOverlay(m);
+      setLegend([['line',C.orange,'GK(Q)'],['line',C.blue,'Marktpreis P̄']]);
+      setInsight(`<strong>Kein Wettbewerbsgleichgewicht!</strong><br>
+        Bei IRS/CRS: GK fällt → kein stabiles Angebot.<br>Vollk. Wettbewerb erfordert DRS (n &lt; 1).`);
+      return;
+    }
+
+    const Qopt=Qpn(), Pbar=S.P_bar, PS=PSfn();
+    if(Qopt>0&&Qopt<QMAX) shadeArea(()=>Pbar,GK,0,Qopt,m,C.orange,0.25);
+    drawCurve(GK,0,QMAX,m,C.orange,2.5);
+    hline(Pbar,0,QMAX,m,C.blue,2.5);
+    if(Qopt>0&&Qopt<QMAX){
+      vline(Qopt,0,Pbar,m,C.red+'88',1);
+      dot(Qopt,Pbar,m,7,C.red,'white');
+      ctx.save(); ctx.font='600 9px "DM Sans"'; ctx.textAlign='center';
+      ctx.fillStyle=C.orange;
+      ctx.fillText('PR',m.x(Qopt/2),m.y((Pbar+GK(Qopt/2))/2)+4); ctx.restore();
+    }
+    txt(`P̄ = ${fmt(Pbar,1)}`,QMAX*.85,Pbar,m,C.blue,'right','600 9.5px "DM Sans"');
+    const gklq=QMAX*.7; if(GK(gklq)<PMAX) txt('GK(Q)',gklq,GK(gklq),m,C.orange,'left');
+    txt('E',Qopt,Pbar,m,C.red,'left');
+
+    setLegend([
+      ['area',C.orange,'Produzentenrente (PR)'],
+      ['line',C.blue,  'Marktpreis P̄'],
+      ['line',C.orange,'Grenzkosten GK(Q)'],
+      ['dot', C.red,   'Optimum E: P̄ = GK'],
+    ]);
+    setInsight(`
+      <strong>Wohlfahrt — Preisnehmer</strong><br>
+      P = GK → <strong>Pareto-effizient</strong><br>
+      Kein Wohlfahrtsverlust!<br><br>
+      PR = ${fmt(PS,2)}<br>
+      <em>(∫₀^Q* (P̄ − GK) dQ = P̄·Q* − a·Q*<sup>1/n</sup>)</em><br><br>
+      KR auf Unternehmensebene = 0<br>
+      <em>→ Markt-KR + Gesamtwohlfahrt: Tab 5</em>
+    `);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   TAB 5 — WETTBEWERBSMARKT
+════════════════════════════════════════════════════════ */
+function drawMarkt(){
+  ctx.clearRect(0,0,CW,CH);
+  const pad={l:64,r:20,t:22,b:52};
+
+  const eq=mktEq();
+  // Axis bounds: base equilibrium without tax reference
+  const QMAX=Math.max(Math.ceil(eq.Q*2.4/10)*10, 20);
+  const PMAX=Math.max(Math.ceil(S.A*1.1/5)*5, 10);
+  const m=makeMap(0,QMAX,0,PMAX,pad);
+
+  const xStep=QMAX/8, yStep=PMAX/5;
+  drawGrid(m,xStep,yStep);
+  drawAxes(m,'Menge Q (Markt)','Preis P',xStep,yStep,
+    v=>v.toFixed(0),v=>v.toFixed(0));
+
+  const hasTax=S.t>0.05;
+  const hasShock=Math.abs(S.shock)>0.05;
+  const eqT=mktEqTax();
+
+  // ── Shade ──
+  // KR and PS at base equilibrium
+  shadeArea(mktD,()=>eq.P,0,Math.min(eq.Q,QMAX),m,C.blue,0.2);
+  shadeArea(()=>eq.P,mktS,0,Math.min(eq.Q,QMAX),m,C.green,0.2);
+
+  if(hasTax&&eqT.Q>0){
+    // Government revenue rectangle: [0,Q_t] × [P_s, P_b]
+    shadeRect(0,eqT.Ps,eqT.Q,eqT.Pb,m,C.yellow,0.35);
+    // DWL triangle: (Q_t,P_b)–(Q*,P*)–(Q_t,P_s)
+    shadePoly([[eqT.Q,eqT.Pb],[eq.Q,eq.P],[eqT.Q,eqT.Ps]],m,C.red,0.32);
+  }
+
+  // ── Curves ──
+  drawCurve(mktD,0,Math.min(S.A/S.B,QMAX),m,C.blue,2.5);
+  drawCurve(mktS,0,QMAX,m,C.green,2.5);
+  if(hasTax)
+    drawCurveDash(mktST,0,QMAX,m,C.orange,2,[5,3]);
+
+  // ── Equilibrium A ──
+  dropLines(eq.Q,eq.P,m,C.comment+'66');
+  dot(eq.Q,eq.P,m,7,C.dark,'white');
+  txt('A',eq.Q,eq.P,m,C.dark,'left','700 11px "DM Sans"');
+
+  // Curve labels
+  const dq=QMAX*.25;
+  if(mktD(dq)>0&&mktD(dq)<PMAX)
+    txt('Nachfrage (ZBS)',dq,mktD(dq),m,C.blue,'left','600 9.5px "DM Sans"');
+  const sq=eq.Q*1.35;
+  if(sq<QMAX&&mktS(sq)<PMAX)
+    txt('Angebot (ABS)',sq,mktS(sq),m,C.green,'left','600 9.5px "DM Sans"');
+
+  if(hasTax&&eqT.Q>0){
+    // Equilibrium B
+    dot(eqT.Q,eqT.Pb,m,6,C.orange,'white');
+    txt('B',eqT.Q,eqT.Pb,m,C.orange,'left','700 10px "DM Sans"');
+    // Buyer/seller price lines
+    hline(eqT.Pb,0,eqT.Q,m,C.blue+'77',1);
+    hline(eqT.Ps,0,eqT.Q,m,C.green+'77',1);
+    // Price labels
+    ctx.save(); ctx.font='9px "DM Sans"'; ctx.textAlign='right';
+    ctx.fillStyle=C.blue+'cc';
+    ctx.fillText(`P_K = ${fmt(eqT.Pb)}`,m.x(eqT.Q)-3,m.y(eqT.Pb)-3);
+    ctx.fillStyle=C.green+'cc';
+    ctx.fillText(`P_V = ${fmt(eqT.Ps)}`,m.x(eqT.Q)-3,m.y(eqT.Ps)+11);
+    ctx.restore();
+    // Tax label on supply-tax curve
+    const stq=eq.Q*.5;
+    if(mktST(stq)<PMAX)
+      txt(`Angebot + t=${fmt(S.t,1)}`,stq,mktST(stq),m,C.orange,'left','italic 9px "DM Sans"');
+  }
+
+  // Welfare
+  const KR=0.5*Math.max(0,S.A-eq.P)*eq.Q;
+  const PS=0.5*Math.max(0,eq.P-(S.e+S.shock))*eq.Q;
+  const taxRev=hasTax&&eqT.Q>0?S.t*eqT.Q:0;
+  const DWL=hasTax&&eqT.Q>0?0.5*S.t*(eq.Q-eqT.Q):0;
+  const bShare=S.B/(S.B+S.s), sShare=S.s/(S.B+S.s);
+
+  const legItems=[
+    ['line',C.blue,  'Nachfragekurve (ZBS)'],
+    ['line',C.green, 'Angebotskurve (ABS)'],
+    ['dot', C.dark,  'Gleichgewicht A'],
+    ['area',C.blue,  'Konsumentenrente (KR)'],
+    ['area',C.green, 'Produzentenrente (PR)'],
+  ];
+  if(hasTax){
+    legItems.push(['area',C.yellow,'Staatseinnahmen']);
+    legItems.push(['area',C.red,  'Wohlfahrtsverlust']);
+  }
+  setLegend(legItems);
+
+  if(S.story){
+    setInsight(`
+      <strong>📖 Dänemark: Fettsteuer 2011</strong><br>
+      Steuer auf gesättigte Fette (≈22% des Butterpreises).<br>
+      Ziel: Volksgesundheit verbessern.<br><br>
+      Was passierte?<br>
+      • Butterkonsum ↓ 15–20 %<br>
+      • Grenzeinkäufe in D + S stiegen stark<br>
+      • Verwaltungsaufwand enorm<br>
+      • Lebensmittelindustrie kämpfte dagegen<br>
+      • <em>November 2012: Steuer abgeschafft</em><br><br>
+      Lektion: Elastische Nachfrage → wenig<br>
+      Einnahmen, viel DWL, Ausweichverhalten.<br>
+      Weniger elastische Seite trägt mehr Last.
+    `);
+  } else {
+    const base=`
+      <strong>Wettbewerbsgleichgewicht</strong><br>
+      P* = <strong>${fmt(eq.P,2)}</strong>,
+      Q* = <strong>${fmt(eq.Q,1)}</strong><br>
+      KR = ${fmt(KR,2)}, PR = ${fmt(PS,2)}<br>
+      Gesamtrente = <strong>${fmt(KR+PS,2)}</strong> (maximal)<br>
+      P = GK → <strong>Pareto-effizient, DWL = 0</strong>
+    `;
+    const taxStr=hasTax?`
+      <br><strong>Steuer t = ${fmt(S.t,1)}</strong><br>
+      P_Käufer = ${fmt(eqT.Pb,2)},
+      P_Verkäufer = ${fmt(eqT.Ps,2)}<br>
+      Inzidenz: Käufer <strong>${fmt(bShare*100,0)}%</strong>
+             / Verkäufer <strong>${fmt(sShare*100,0)}%</strong><br>
+      <em>(Weniger elastische Seite trägt mehr)</em><br>
+      Staatseinnahmen = ${fmt(taxRev,2)}<br>
+      <span style="color:${C.red}">DWL = ${fmt(DWL,2)}</span>
+    `:'';
+    const shockStr=hasShock?
+      `<br><em>Schock δ = ${fmt(S.shock,2)}: Angebot verschoben</em>` : '';
+    setInsight(base+taxStr+shockStr);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   DRAW DISPATCHER
+════════════════════════════════════════════════════════ */
+function draw(){
+  if(!CW||!CH) return;
+  updateSidebar();
+  ({kosten:drawKosten,nachfrage:drawNachfrage,
+    gewinn:drawGewinn,wohlfahrt:drawWohlfahrt,
+    markt:drawMarkt})[S.tab]();
+}
+
+/* ════════════════════════════════════════════════════════
+   EVENT LISTENERS
+════════════════════════════════════════════════════════ */
+document.querySelectorAll('.mode-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    S.mode=b.dataset.mode;
+    draw();
+  });
+});
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    S.tab=t.dataset.tab;
+    draw();
+  });
+});
+
+document.getElementById('story-btn').addEventListener('click',function(){
+  S.story=!S.story;
+  this.classList.toggle('on',S.story);
+  this.textContent=S.story?'📖 Text-Ansicht':'📖 Story Mode';
+  draw();
+});
+
+/* Bind a slider to a state key */
+function bind(sliderId,key,dispId,dec){
+  const sl=document.getElementById(sliderId);
+  if(!sl) return;
+  sl.addEventListener('input',()=>{
+    S[key]=parseFloat(sl.value);
+    const d=document.getElementById(dispId);
+    if(d) d.textContent=S[key].toFixed(dec);
+    draw();
+  });
+}
+
+bind('s-FK',   'FK',    'v-FK',   0);
+bind('s-n',    'n',     'v-n',    2);
+// ε slider: derives α=10 (fixed) and β=2/(ε+1) — one slider controls demand shape
+(function(){
+  const sl=document.getElementById('s-eps');
+  if(!sl) return;
+  sl.addEventListener('input',()=>{
+    S.eps=parseFloat(sl.value);
+    S.alpha=10;
+    S.beta=2/(S.eps+1);
+    const d=document.getElementById('v-eps');
+    if(d) d.textContent=S.eps.toFixed(1);
+    draw();
+  });
+})();
+bind('s-c',    'c',     'v-c',    1);
+bind('s-pbar', 'P_bar', 'v-pbar', 1);
+bind('s-A',    'A',     'v-A',    1);
+bind('s-B',    'B',     'v-B',    2);
+bind('s-e',    'e',     'v-e',    1);
+bind('s-s',    's',     'v-s',    2);
+bind('s-t',    't',     'v-t',    1);
+bind('s-shock','shock', 'v-shock',1);
+
+/* ════════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════════ */
+resizeCanvas();
+</script>
+</body>
+</html>
